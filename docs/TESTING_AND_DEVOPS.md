@@ -25,8 +25,8 @@ flowchart LR
 
 ### Continuous Integration (`.github/workflows/ci.yml`)
 * Runs on every push and Pull Request to `master`/`main` with concurrency cancellation.
-* **Backend Job**: Temurin JDK 21, cached Maven dependencies, full JUnit 5 suite, JAR packaging.
-* **Frontend Job**: Node 24, cached `npm ci`, full Vitest suite (timezone-independent UTC verification), TypeScript + Vite production build.
+* **Backend Job**: Temurin JDK 21, cached Maven dependencies, full JUnit 5 suite (`830` tests), JAR packaging.
+* **Frontend Job**: Node 24, cached `npm ci`, full Vitest suite (`380` tests, timezone-independent UTC verification), TypeScript + Vite production build.
 
 ### Continuous Delivery (`.github/workflows/cd.yml`)
 * Builds and publishes multi-stage Docker images to **GitHub Container Registry (`ghcr.io`)** tagged by branch, semver release tag (`v*`), commit SHA, and `latest`.
@@ -34,13 +34,13 @@ flowchart LR
 
 ---
 
-## 3. Container Architecture
+## 3. Container & Security Architecture
 
 * **Backend (`Dockerfile`)**:
   * Build stage: `eclipse-temurin:21-jdk-alpine`
   * Runtime stage: `eclipse-temurin:21-jre-alpine` running as non-root `appuser` with container-aware JVM flags (`-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0`).
 * **Frontend (`frontend/Dockerfile` + `frontend/nginx.conf`)**:
   * Build stage: `node:24-alpine` (`npm ci && npm run build`)
-  * Runtime stage: `nginx:1.27-alpine` serving the SPA with React Router fallback, `/api/` reverse proxy to `backend:8080`, and dedicated unbuffered Server-Sent Events (`proxy_buffering off`) on `/api/restaurant/orders/stream`.
+  * Runtime stage: `nginx:1.27-alpine` serving the SPA with React Router fallback, `/api/` reverse proxy to `backend:8080`, dedicated unbuffered Server-Sent Events (`proxy_buffering off`) on `/api/restaurant/orders/stream`, anti-spoofing `X-Forwarded-For $remote_addr`, and hardened HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
 * **Full-Stack Production Compose (`docker-compose.prod.yml`)**:
-  * Wires `postgres:16`, `redis:7-alpine`, `backend`, and `frontend` with healthchecks and required environment variables (`DB_PASSWORD`, `JWT_SECRET`).
+  * Wires `postgres:16`, `redis:7-alpine`, `backend` (internal network exposure only via `expose: ["8080"]`), and `frontend` (`80:80`) with healthchecks and required environment variables (`DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`).

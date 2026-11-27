@@ -11,7 +11,7 @@ The Spring Boot backend is structured by **business domain** rather than technic
 | **Booking & Guest Self-Service** | `onlinebooking`, `customer`, `pricing`, `paymentgateway` |
 | **Front Desk & Stay Lifecycle** | `reservation`, `checkin` (incl. `walkin` & `hourlycheckin`), `guest`, `specialrequest` |
 | **Inventory & Property Operations** | `room`, `roomtype`, `roomtypeavailability`, `housekeeping` |
-| **Food & Beverage** | `restaurant` (incl. SSE `stream` & `dining` portal security) |
+| **Food & Beverage** | `restaurant` (incl. SSE `stream`, physical floor plan `table`, & `dining` portal security) |
 | **Finance & Accounting** | `folio`, `finance` (`reservationbill`, `reservationpayment`, `restaurantbill`, `refundbill`, `refundpayment`), `dashboard` |
 | **Platform, Security & Audit** | `authentication`, `staff`, `businessactivity`, `audit`, `notification`, `sequence`, `common`, `shared` |
 
@@ -80,13 +80,14 @@ erDiagram
 
 ## 4. Security, RBAC & Data Privacy
 
-* **Dual Authentication Worlds**:
+* **Three Isolated Authentication Domains**:
   * **Staff JWT**: Stateless Bearer access tokens (15m) + refresh token rotation (7d) with role-based `@PreAuthorize` guards (`ADMIN`, `MANAGER`, `RECEPTIONIST`, `HOUSEKEEPING`, `KITCHEN`).
-  * **Guest / Dining Sessions**: Isolated customer tokens and phone-verified dining sessions that cannot call staff endpoints.
+  * **Customer Self-Service Tokens**: Dedicated `ROLE_CUSTOMER` tokens isolated to `/api/public/customer/**`.
+  * **Guest Dining Sessions**: Phone-verified `ROLE_DINING_GUEST` tokens isolated to `/api/public/dining/**`.
 * **PII Protection & Partial ID Masking**:
-  * Government ID numbers (NIN, Passport, Driver's License, Voter's Card) never leave the backend in full for ordinary staff views.
+  * Government ID numbers (NIN, Passport, Driver's License, Voter's Card) never leave the backend in full for staff views.
   * `IdentificationMask` projects only the last 4 characters, rendered across all UI consoles as `NIN: •••• 4556` or `Passport: •••• 3984`.
 * **Webhook Integrity**:
-  * `/api/public/payments/webhook` validates `X-Webhook-Signature` using **HMAC-SHA256** and enforces idempotency via `payment_webhook_event_logs`.
-* **Full Auditability**:
-  * Every financial, cancellation, room-move, and status mutation writes a structured `BusinessActivityLog` record with actor, entity code, IP address, and timestamp.
+  * `/api/public/payments/webhook` validates `X-Webhook-Signature` using constant-time **HMAC-SHA256** (`MessageDigest.isEqual`) and enforces idempotency via `payment_webhook_event_logs`.
+* **Immutable Business Activity Audit Trail**:
+  * Every financial, cancellation, room-move, and status mutation writes a structured `BusinessActivityLog` record across **38 event types** and **11 entity domains** with actor attribution (`STAFF`, `GUEST`, `SYSTEM`), severity tier (`INFO`, `WARN`, `CRITICAL`), and IP/User-Agent metadata.
