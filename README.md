@@ -1,10 +1,10 @@
-# Grand Horizon Hotel Management System — Portfolio & Architecture Showcase
+# Grand Hotel & Suites Management System — Portfolio & Architecture Showcase
 
 > **Source Code Access**: The full source code for this application is hosted in a private repository:
 > **Private Repository**: [https://github.com/Uexcel2022/Hotel-Management-System](https://github.com/Uexcel2022/Hotel-Management-System)
 > *Hiring managers and technical reviewers may request temporary read access or a live walkthrough during the interview process.*
 
-A full-stack, production-grade **Hotel Management System (HMS)** built with **Java 21, Spring Boot 4, PostgreSQL 16, Redis 7, React 19, TypeScript, Vite 8, and Tailwind CSS 4**. The platform unifies **Guest Online Booking**, **Customer Self-Service**, **Room-Service Dining**, and a **21-Console Staff Operations Portal** backed by **1,210 automated tests** (830 JUnit 5 + 380 Vitest) and **GitHub Actions CI/CD + Docker** containerization.
+A full-stack, production-grade **Hotel Management System (HMS)** built with **Java 21, Spring Boot 4, PostgreSQL 16, Redis 7, React 19, React Native (Expo Router), TypeScript, Vite 8, and Tailwind CSS 4**. The platform unifies **Guest Online Booking**, **Customer Self-Service**, **Room-Service Dining**, a **Cross-Platform Android/iOS Guest Mobile App (`/mobile`)**, and a **21-Console Staff Operations Portal & PWA** backed by **1,210+ automated tests** (830 JUnit 5 + 381 Vitest) and **GitHub Actions CI/CD + Docker** containerization.
 
 ---
 
@@ -13,8 +13,8 @@ A full-stack, production-grade **Hotel Management System (HMS)** built with **Ja
 | Dimension | Scope |
 | :--- | :--- |
 | **Backend Architecture** | 24 domain packages, 38 REST controllers, 91 services, 536 Java source files |
-| **Frontend Architecture** | React 19 + TypeScript SPA: 21 Staff Consoles, Customer Portal, Guest Dining Portal |
-| **Automated Test Suite** | **1,210 passing tests** — 830 Backend (JUnit 5 / Spring Boot Test) + 380 Frontend (Vitest / RTL) |
+| **Web & Mobile Architecture** | React 19 + TypeScript Responsive PWA (21 Staff Consoles, Customer Portal, Guest Dining Portal) + React Native (Expo Router) Android/iOS Guest Mobile App |
+| **Automated Test Suite** | **1,211+ passing tests** — 830 Backend (JUnit 5 / Spring Boot Test) + 381 Frontend (Vitest / RTL) |
 | **Real-Time & Async** | Server-Sent Events (SSE) kitchen order stream, 60s expired hold release scheduler, nightly no-show sweep |
 | **Security & Privacy** | JWT Access/Refresh tokens, RBAC (`ADMIN`, `MANAGER`, `RECEPTIONIST`, `HOUSEKEEPING`, `KITCHEN`), HMAC-SHA256 payment webhooks, partial PII/ID masking (`•••• 4556`) |
 | **DevOps & CI/CD** | GitHub Actions CI (Java 21 + Node 24), multi-stage Dockerfiles, Nginx SSE reverse proxy, GHCR image publishing |
